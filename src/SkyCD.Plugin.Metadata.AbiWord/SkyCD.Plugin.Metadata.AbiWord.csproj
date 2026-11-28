@@ -1,0 +1,37 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <ImplicitUsings>disable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Company>SkyCD</Company>
+        <Authors>SkyCD</Authors>
+        <AssemblyTitle>AbiWord Document Metadata and Preview</AssemblyTitle>
+        <Description>Reads bounded document metadata from AbiWord XML and gzip-compressed AbiWord files without loading external resources or requiring AbiWord, and renders a bounded thumbnail of the leading body text.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
+    </ItemGroup>
+    <ItemGroup>
+        <!-- MIT: renders the recovered body text to a bounded PNG thumbnail. -->
+        <PackageReference Include="SkiaSharp" Version="3.119.4"/>
+        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4"/>
+        <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4"/>
+        <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4"/>
+    </ItemGroup>
+    <ItemGroup>
+        <AssemblyMetadata Include="AuthorUrl" Value="https://sourceforge.net/projects/skycd/"/>
+    </ItemGroup>
+    <ItemGroup>
+        <InternalsVisibleTo Include="SkyCD.Plugin.Metadata.AbiWord.Tests"/>
+    </ItemGroup>
+    <PropertyGroup>
+        <Version>0.1.0</Version>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.AbiWord</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.AbiWord</RepositoryUrl>
+    </PropertyGroup>
+    <ItemGroup>
+        <None Include="../../README.md;../../LICENSE;../../NOTICE-SkyCD-BSD-2-Clause.txt" Pack="true" PackagePath="/" />
+    </ItemGroup>
+</Project>
