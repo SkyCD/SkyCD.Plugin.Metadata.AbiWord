@@ -13,8 +13,29 @@ using SkyCD.Plugin.Metadata.AbiWord.Parsing;
 
 namespace SkyCD.Plugin.Metadata.AbiWord;
 
-public sealed class AbiWordMetadataPlugin : IMediaMetadataCapability
+public sealed class AbiWordMetadataPlugin : IMetadataGatherer
 {
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "Abi Word Metadata";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
+        input.File is not null && input.FileSource is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
+
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
+    {
+        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
+        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
+    }
+
+    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+
     private const string NamespaceUri = "http://www.abisource.com/awml.dtd";
     private const int MaxXmlDepth = 64;
     private readonly AbiWordPluginOptions options;
