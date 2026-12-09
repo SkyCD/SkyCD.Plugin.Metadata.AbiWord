@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Buffers.Binary;
 using System.IO;
 using System.IO.Compression;
@@ -13,50 +14,74 @@ namespace SkyCD.Plugin.Metadata.AbiWord.Parsing;
 internal static class AbiWordSourceReader
 {
     public static async Task<byte[]> ReadAsync(
-        MediaItem item, IMediaSource source, AbiWordPluginOptions options, CancellationToken cancellationToken)
+        MetadataGatheringInput input,
+        IDictionary<string, object> properties,
+        AbiWordPluginOptions options,
+        CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
-        ArgumentNullException.ThrowIfNull(source);
         cancellationToken.ThrowIfCancellationRequested();
-        var length = source.Length > 0 ? source.Length : item.Length;
-        if (length <= 0)
-        {
-            throw new AbiWordDecodeException("the source is empty");
-        }
 
-        if (length > options.MaxSourceBytes)
-        {
-            throw new AbiWordLimitExceededException("source bytes", options.MaxSourceBytes);
-        }
+        var source = input.Stream;
+        var length = source.CanSeek ? source.Length :
+            properties.TryGetValue("Length", out var value) && value is long knownLength ? knownLength : (long?)null;
+        var limit = options.MaxSourceBytes;
+        if (length > limit)
+            throw new AbiWordLimitExceededException("source bytes", limit);
 
-        var data = new byte[(int)length];
-        for (var offset = 0; offset < data.Length;)
+        byte[] bytes;
+        if (length is >= 0)
         {
-            cancellationToken.ThrowIfCancellationRequested();
-            var count = Math.Min(64 * 1024, data.Length - offset);
-            var chunk = await source.ReadAsync(offset, count, cancellationToken).ConfigureAwait(false);
-            if (chunk.Length != count)
+            bytes = new byte[length.Value];
+            try
             {
-                throw new AbiWordDecodeException("the source returned an incomplete range");
+                for (var offset = 0; offset < bytes.Length;)
+                {
+                    cancellationToken.ThrowIfCancellationRequested();
+                    var count = Math.Min(64 * 1024, bytes.Length - offset);
+                    await source.ReadExactlyAsync(bytes.AsMemory(offset, count), cancellationToken).ConfigureAwait(false);
+                    offset += count;
+                }
+            }
+            catch (EndOfStreamException exception)
+            {
+                throw new AbiWordDecodeException("the source ended before its reported length", exception);
+            }
+        }
+        else
+        {
+            using var buffer = new MemoryStream();
+            var chunk = new byte[(int)Math.Min(64 * 1024, limit + 1)];
+            while (true)
+            {
+                var count = (int)Math.Min(chunk.Length, limit - buffer.Length + 1);
+                var read = await source.ReadAsync(chunk.AsMemory(0, count), cancellationToken).ConfigureAwait(false);
+                if (read == 0)
+                    break;
+                if (read > limit - buffer.Length)
+                    throw new AbiWordLimitExceededException("source bytes", limit);
+
+                buffer.Write(chunk, 0, read);
             }
 
-            chunk.Span.CopyTo(data.AsSpan(offset, count));
-            offset += count;
+            bytes = buffer.ToArray();
         }
 
-        if (data.Length < 2 || data[0] != 0x1f || data[1] != 0x8b)
+        if (bytes.Length == 0)
+            throw new AbiWordDecodeException("the source is empty");
+
+        if (bytes.Length < 2 || bytes[0] != 0x1f || bytes[1] != 0x8b)
         {
-            if (data.Length > options.MaxDecompressedBytes)
+            if (bytes.Length > options.MaxDecompressedBytes)
             {
                 throw new AbiWordLimitExceededException("decoded bytes", options.MaxDecompressedBytes);
             }
 
-            return data;
+            return bytes;
         }
 
         try
         {
-            using var compressed = new MemoryStream(data, writable: false);
+            using var compressed = new MemoryStream(bytes, writable: false);
             using var gzip = new GZipStream(compressed, CompressionMode.Decompress);
             using var decoded = new MemoryStream();
             var buffer = new byte[64 * 1024];
@@ -79,7 +104,7 @@ internal static class AbiWordSourceReader
             }
 
             // GZipStream accepts missing trailers; native AbiWord writes one member with a size footer.
-            if (data.Length < 18 || BinaryPrimitives.ReadUInt32LittleEndian(data.AsSpan(data.Length - 4)) != decoded.Length)
+            if (bytes.Length < 18 || BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 4)) != decoded.Length)
             {
                 throw new AbiWordDecodeException("missing or inconsistent gzip size footer");
             }
@@ -88,7 +113,7 @@ internal static class AbiWordSourceReader
         }
         catch (InvalidDataException exception)
         {
-            throw new AbiWordDecodeException("invalid gzip data", exception);
+            throw new AbiWordDecodeException("invalid gzip bytes", exception);
         }
     }
 }

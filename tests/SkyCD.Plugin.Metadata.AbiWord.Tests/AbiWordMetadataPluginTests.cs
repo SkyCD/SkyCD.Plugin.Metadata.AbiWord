@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.IO;
 using System.IO.Compression;
@@ -42,8 +43,11 @@ public sealed class AbiWordMetadataPluginTests
         Assert.Equal("AbiWord", Text(result, AbiWordSchema.Generator));
         Assert.Equal("1.0", Text(result, AbiWordSchema.FormatVersion));
         Assert.Equal("abw", Text(result, AbiWordSchema.Container));
-        Assert.All(result.Values, value => Assert.Contains(AbiWordSchema.Metadata.Fields,
-            field => field.Key == value.Key && field.Type == value.Type));
+        Assert.All(result, value =>
+        {
+            Assert.Contains(AbiWordSchema.Metadata.Fields, field => field.Key == value.Key);
+            Assert.IsType<string>(value.Value);
+        });
     }
 
     [Theory]
@@ -52,7 +56,7 @@ public sealed class AbiWordMetadataPluginTests
     [InlineData("<abiword><metadata><m key='dc.title'> </m><m key='unknown'>ignored</m></metadata></abiword>")]
     public async Task MissingOrEmptyMetadataIsOmitted(string xml)
     {
-        Assert.Equal(AbiWordSchema.Container, Assert.Single((await ExtractXmlAsync(xml)).Values).Key);
+        Assert.Equal(AbiWordSchema.Container, Assert.Single(await ExtractXmlAsync(xml)).Key);
     }
 
     [Fact]
@@ -64,8 +68,8 @@ public sealed class AbiWordMetadataPluginTests
             </metadata></section><metadata xmlns="urn:other"><m key="dc.title">wrong</m></metadata></abiword>
             """);
         Assert.Equal("last", Text(result, AbiWordSchema.Title));
-        Assert.DoesNotContain(result.Values, value => value.Key == AbiWordSchema.Author);
-        Assert.Equal(2, result.Values.Count);
+        Assert.DoesNotContain(AbiWordSchema.Author, result.Keys);
+        Assert.Equal(2, result.Count);
     }
 
     [Theory]
@@ -153,7 +157,7 @@ public sealed class AbiWordMetadataPluginTests
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword/>"));
         var plugin = new AbiWordMetadataPlugin(new AbiWordPluginOptions(maxSourceBytes: 4));
         await Assert.ThrowsAsync<AbiWordLimitExceededException>(() => plugin.ExtractAsync(
-            new MediaItem(".abw", null, source.Length), source, null, CancellationToken.None));
+            ".abw", source, null, CancellationToken.None));
         Assert.Equal(0, source.ReadCount);
     }
 
@@ -188,7 +192,7 @@ public sealed class AbiWordMetadataPluginTests
     {
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword/>"), shortRead: true);
         await Assert.ThrowsAsync<AbiWordDecodeException>(() => new AbiWordMetadataPlugin().ExtractAsync(
-            new MediaItem(".abw", null, source.Length), source, null, CancellationToken.None));
+            ".abw", source, null, CancellationToken.None));
     }
 
     [Fact]
@@ -198,7 +202,7 @@ public sealed class AbiWordMetadataPluginTests
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword>" + new string(' ', 70000) + "</abiword>"),
             afterRead: cancellation.Cancel);
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordMetadataPlugin().ExtractAsync(
-            new MediaItem(".abw", null, source.Length), source, null, cancellation.Token));
+            ".abw", source, null, cancellation.Token));
         Assert.Equal(1, source.ReadCount);
     }
 
@@ -208,7 +212,7 @@ public sealed class AbiWordMetadataPluginTests
         using var cancellation = new CancellationTokenSource();
         var data = Encoding.UTF8.GetBytes("<abiword/>");
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordMetadataPlugin().ExtractAsync(
-            new MediaItem(".abw", null, data.Length), new ByteSource(data),
+            ".abw", new ByteSource(data),
             new CancelProgress(cancellation), cancellation.Token));
     }
 
@@ -220,14 +224,14 @@ public sealed class AbiWordMetadataPluginTests
         Assert.Throws<ArgumentOutOfRangeException>(() => new AbiWordPluginOptions(maxMetadataCharacters: 0));
     }
 
-    private static string? Text(MediaExtractionResult result, string key) => result.Values.Single(value => value.Key == key).Text;
+    private static string? Text(Dictionary<string, object> result, string key) => result[key] as string;
 
-    private static Task<MediaExtractionResult> ExtractXmlAsync(string xml, AbiWordPluginOptions? options = null) =>
+    private static Task<Dictionary<string, object>> ExtractXmlAsync(string xml, AbiWordPluginOptions? options = null) =>
         ExtractAsync(Encoding.UTF8.GetBytes(xml), options: options);
 
-    private static Task<MediaExtractionResult> ExtractAsync(byte[] data, string extension = ".abw", AbiWordPluginOptions? options = null) =>
+    private static Task<Dictionary<string, object>> ExtractAsync(byte[] data, string extension = ".abw", AbiWordPluginOptions? options = null) =>
         new AbiWordMetadataPlugin(options ?? AbiWordPluginOptions.Default).ExtractAsync(
-            new MediaItem(extension, null, data.Length), new ByteSource(data), null, CancellationToken.None);
+            extension, new ByteSource(data), null, CancellationToken.None);
 
     private static byte[] Compress(byte[] bytes)
     {
@@ -245,17 +249,45 @@ public sealed class AbiWordMetadataPluginTests
         public void Report(MediaProgress value) => cancellation.Cancel();
     }
 
-    private sealed class ByteSource(byte[] bytes, bool shortRead = false, Action? afterRead = null) : IMediaSource
+    private sealed class ByteSource(byte[] bytes, bool shortRead = false, Action? afterRead = null)
+        : MemoryStream(bytes, writable: false)
     {
-        public long Length => bytes.Length;
         public int ReadCount { get; private set; }
 
-        public ValueTask<ReadOnlyMemory<byte>> ReadAsync(long offset, int count, CancellationToken cancellationToken)
+        public override ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken cancellationToken = default)
         {
             cancellationToken.ThrowIfCancellationRequested();
             ReadCount++;
+            var length = shortRead ? Math.Min(buffer.Length, Math.Max(0, (int)(Length - 1 - Position))) : buffer.Length;
+            var count = Read(buffer.Span[..length]);
             afterRead?.Invoke();
-            return ValueTask.FromResult<ReadOnlyMemory<byte>>(bytes.AsMemory((int)offset, shortRead ? count - 1 : count));
+            return ValueTask.FromResult(count);
+        }
+    }
+}
+
+internal static class AbiWordTestGathering
+{
+    internal static Task<Dictionary<string, object>> ExtractAsync(this AbiWordMetadataPlugin plugin,
+        string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token) =>
+        GatherAsync(plugin, extension, source, progress, token);
+
+    internal static async Task<MediaPreviewArtifact?> GeneratePreviewAsync(this AbiWordPreviewPlugin plugin,
+        string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token)
+    {
+        var properties = await GatherAsync(plugin, extension, source, progress, token);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+    }
+
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
+        string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token)
+    {
+        using (source)
+        using (var input = new MetadataGatheringInput("fixture" + extension, source) { Progress = progress })
+        {
+            var properties = new Dictionary<string, object>();
+            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
+            return properties;
         }
     }
 }

@@ -27,7 +27,7 @@ public class AbiWordPreviewPluginTests
         Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
         Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.Schema.Id);
         Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Empty(descriptor.Schema.Fields);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Theory]
@@ -45,12 +45,12 @@ public class AbiWordPreviewPluginTests
         var plugin = new AbiWordPreviewPlugin(new AbiWordPluginOptions(maxThumbnailDimension: 320));
 
         var result = await plugin.GeneratePreviewAsync(
-            new MediaItem(compressed ? ".zabw" : ".abw", "application/x-abiword", document.Length),
-            new ByteArrayMediaSource(document),
+            compressed ? ".zabw" : ".abw",
+            new ByteArrayMetadataStream(document),
             progress: null,
             CancellationToken.None);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
 
         var bytes = artifact.Data.ToArray();
@@ -74,8 +74,8 @@ public class AbiWordPreviewPluginTests
             renderer);
 
         await plugin.GeneratePreviewAsync(
-            new MediaItem(".abw", null, document.Length),
-            new ByteArrayMediaSource(document),
+            ".abw",
+            new ByteArrayMetadataStream(document),
             progress: null,
             CancellationToken.None);
 
@@ -92,12 +92,12 @@ public class AbiWordPreviewPluginTests
 
         var result = await new AbiWordPreviewPlugin(AbiWordPluginOptions.Default, renderer)
             .GeneratePreviewAsync(
-                new MediaItem(".abw", null, document.Length),
-                new ByteArrayMediaSource(document),
+            ".abw",
+                new ByteArrayMetadataStream(document),
                 progress: null,
                 CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Null(renderer.Text);
     }
 
@@ -107,12 +107,12 @@ public class AbiWordPreviewPluginTests
         var document = AbiWordFixtures.Bytes("<abiword><metadata><m key='dc.title'>Title</m></metadata></abiword>");
 
         var result = await new AbiWordPreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(".abw", null, document.Length),
-            new ByteArrayMediaSource(document),
+            ".abw",
+            new ByteArrayMetadataStream(document),
             progress: null,
             CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -121,21 +121,21 @@ public class AbiWordPreviewPluginTests
         var malformed = AbiWordFixtures.Bytes("<abiword><section><p>unfinished");
 
         var preview = await new AbiWordPreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(".abw", null, malformed.Length),
-            new ByteArrayMediaSource(malformed),
+            ".abw",
+            new ByteArrayMetadataStream(malformed),
             progress: null,
             CancellationToken.None);
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
 
         var headerOnly = AbiWordFixtures.Plain(
             AbiWordFixtures.EmptyParagraph,
             "<metadata><m key='dc.title'>Kept</m></metadata>");
         var metadata = await new AbiWordMetadataPlugin().ExtractAsync(
-            new MediaItem(".abw", null, headerOnly.Length),
-            new ByteArrayMediaSource(headerOnly),
+            ".abw",
+            new ByteArrayMetadataStream(headerOnly),
             progress: null,
             CancellationToken.None);
-        Assert.Equal("Kept", metadata.Values.Single(value => value.Key == AbiWordSchema.Title).Text);
+        Assert.Equal("Kept", metadata[AbiWordSchema.Title]);
     }
 
     [Fact]
@@ -144,12 +144,12 @@ public class AbiWordPreviewPluginTests
         var document = AbiWordFixtures.Bytes("<document><section><p>not AbiWord</p></section></document>");
 
         var result = await new AbiWordPreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(".abw", null, document.Length),
-            new ByteArrayMediaSource(document),
+            ".abw",
+            new ByteArrayMetadataStream(document),
             progress: null,
             CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -160,8 +160,8 @@ public class AbiWordPreviewPluginTests
 
         await Assert.ThrowsAsync<AbiWordDecodeException>(() => new AbiWordPreviewPlugin()
             .GeneratePreviewAsync(
-                new MediaItem(".zabw", null, document.Length),
-                new ByteArrayMediaSource(document),
+            ".zabw",
+                new ByteArrayMetadataStream(document),
                 progress: null,
                 CancellationToken.None));
     }
@@ -170,14 +170,14 @@ public class AbiWordPreviewPluginTests
     public async Task MissingRenderer_LeavesTheSourceUnread()
     {
         var document = AbiWordFixtures.Plain(AbiWordFixtures.Paragraph("Hello"));
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
         var plugin = new AbiWordPreviewPlugin(
             AbiWordPluginOptions.Default, new StubRenderer(available: false, image: null));
 
         var result = await plugin.GeneratePreviewAsync(
-            new MediaItem(".abw", null, document.Length), source, null, CancellationToken.None);
+            ".abw", source, null, CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, source.ReadCount);
     }
@@ -190,12 +190,12 @@ public class AbiWordPreviewPluginTests
         var result = await new AbiWordPreviewPlugin(
                 AbiWordPluginOptions.Default, new StubRenderer(available: true, image: null))
             .GeneratePreviewAsync(
-                new MediaItem(".abw", null, document.Length),
-                new ByteArrayMediaSource(document),
+            ".abw",
+                new ByteArrayMetadataStream(document),
                 progress: null,
                 CancellationToken.None);
 
-        Assert.Empty(result.Artifacts);
+        Assert.Null(result);
     }
 
     [Fact]
@@ -207,12 +207,12 @@ public class AbiWordPreviewPluginTests
         var result = await new AbiWordPreviewPlugin(
                 AbiWordPluginOptions.Default, new StubRenderer(available: true, image: image))
             .GeneratePreviewAsync(
-                new MediaItem(".abw", null, document.Length),
-                new ByteArrayMediaSource(document),
+            ".abw",
+                new ByteArrayMetadataStream(document),
                 progress: null,
                 CancellationToken.None);
 
-        var artifact = Assert.Single(result.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.Equal(image, artifact.Data.ToArray());
     }
@@ -228,8 +228,8 @@ public class AbiWordPreviewPluginTests
         var renderer = new StubRenderer(available: true, image: [7]);
 
         await new AbiWordPreviewPlugin(AbiWordPluginOptions.Default, renderer).GeneratePreviewAsync(
-            new MediaItem(".abw", null, document.Length),
-            new ByteArrayMediaSource(document),
+            ".abw",
+            new ByteArrayMetadataStream(document),
             progress: null,
             CancellationToken.None);
 
@@ -240,12 +240,12 @@ public class AbiWordPreviewPluginTests
     public async Task OversizedSource_IsRejectedBeforeAnyRead()
     {
         var document = AbiWordFixtures.Plain(AbiWordFixtures.Paragraph("Hello"));
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
 
         await Assert.ThrowsAsync<AbiWordLimitExceededException>(() =>
             new AbiWordPreviewPlugin(new AbiWordPluginOptions(maxSourceBytes: 100))
                 .GeneratePreviewAsync(
-                    new MediaItem(".abw", null, document.Length), source, null, CancellationToken.None));
+            ".abw", source, null, CancellationToken.None));
 
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, source.ReadCount);
@@ -260,8 +260,8 @@ public class AbiWordPreviewPluginTests
         await Assert.ThrowsAsync<AbiWordLimitExceededException>(() =>
             new AbiWordPreviewPlugin(new AbiWordPluginOptions(maxDecompressedBytes: 1024))
                 .GeneratePreviewAsync(
-                    new MediaItem(".zabw", null, document.Length),
-                    new ByteArrayMediaSource(document),
+            ".zabw",
+                    new ByteArrayMetadataStream(document),
                     progress: null,
                     CancellationToken.None));
     }
@@ -270,13 +270,13 @@ public class AbiWordPreviewPluginTests
     public async Task CancelledToken_StopsBeforeReadingTheSource()
     {
         var document = AbiWordFixtures.Plain(AbiWordFixtures.Paragraph("Hello"));
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordPreviewPlugin()
             .GeneratePreviewAsync(
-                new MediaItem(".abw", null, document.Length), source, null, cancelled.Token));
+            ".abw", source, null, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -285,12 +285,12 @@ public class AbiWordPreviewPluginTests
     public async Task Source_IsReadOnceAndChargedExactlyOnce()
     {
         var document = AbiWordFixtures.Plain(AbiWordFixtures.Paragraph("Hello"));
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
 
         await new AbiWordPreviewPlugin(AbiWordPluginOptions.Default,
                 new StubRenderer(available: true, image: null))
             .GeneratePreviewAsync(
-                new MediaItem(".abw", null, document.Length), source, null, CancellationToken.None);
+            ".abw", source, null, CancellationToken.None);
 
         Assert.Equal(document.Length, source.ChargedBytes);
         Assert.Equal(1, source.ReadCount);
@@ -305,8 +305,8 @@ public class AbiWordPreviewPluginTests
         await new AbiWordPreviewPlugin(AbiWordPluginOptions.Default,
                 new StubRenderer(available: true, image: [1]))
             .GeneratePreviewAsync(
-                new MediaItem(".abw", null, document.Length),
-                new ByteArrayMediaSource(document),
+            ".abw",
+                new ByteArrayMetadataStream(document),
                 progress,
                 CancellationToken.None);
 

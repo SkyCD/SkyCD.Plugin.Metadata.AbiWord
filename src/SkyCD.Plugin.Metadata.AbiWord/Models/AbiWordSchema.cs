@@ -35,28 +35,28 @@ public static class AbiWordSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new(Container, MediaMetadataType.Text),
-        new(Title, MediaMetadataType.Text),
-        new(Author, MediaMetadataType.Text),
-        new(Subject, MediaMetadataType.Text),
-        new(Description, MediaMetadataType.Text),
-        new(Keywords, MediaMetadataType.Text),
-        new(Language, MediaMetadataType.Text),
-        new(Publisher, MediaMetadataType.Text),
-        new(Contributor, MediaMetadataType.Text),
-        new(Rights, MediaMetadataType.Text),
-        new(Type, MediaMetadataType.Text),
-        new(Source, MediaMetadataType.Text),
-        new(Relation, MediaMetadataType.Text),
-        new(Identifier, MediaMetadataType.Text),
-        new(Coverage, MediaMetadataType.Text),
-        new(Date, MediaMetadataType.Text),
-        new(LastChanged, MediaMetadataType.Text),
-        new(Format, MediaMetadataType.Text),
-        new(Generator, MediaMetadataType.Text),
-        new(FormatVersion, MediaMetadataType.Text)
+        new(Container),
+        new(Title),
+        new(Author),
+        new(Subject),
+        new(Description),
+        new(Keywords),
+        new(Language),
+        new(Publisher),
+        new(Contributor),
+        new(Rights),
+        new(Type),
+        new(Source),
+        new(Relation),
+        new(Identifier),
+        new(Coverage),
+        new(Date),
+        new(LastChanged),
+        new(Format),
+        new(Generator),
+        new(FormatVersion)
     ]);
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, []);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(MetadataPropertyNames.Preview)]);
 }
