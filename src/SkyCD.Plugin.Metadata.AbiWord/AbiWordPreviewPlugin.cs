@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -17,8 +18,21 @@ namespace SkyCD.Plugin.Metadata.AbiWord;
 /// empty preview instead of failing the pass, while an oversized or unreadable source keeps the reader's own
 /// classification. Rendering itself is delegated to <see cref="IAbiWordThumbnailRenderer"/>.
 /// </remarks>
-public sealed class AbiWordPreviewPlugin : IMediaPreviewCapability
+public sealed class AbiWordPreviewPlugin : IMetadataGatherer
 {
+
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "AbiWord Preview";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
     private readonly AbiWordPluginOptions options;
     private readonly IAbiWordThumbnailRenderer renderer;
 
@@ -42,20 +56,20 @@ public sealed class AbiWordPreviewPlugin : IMediaPreviewCapability
     public MediaDescriptor Descriptor =>
         new(AbiWordSchema.Extensions, AbiWordSchema.ContentTypes, AbiWordSchema.Preview);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         if (!renderer.IsAvailable)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         var data = await AbiWordSourceReader
-            .ReadAsync(item, source, options, cancellationToken)
+            .ReadAsync(input, properties, options, cancellationToken)
             .ConfigureAwait(false);
 
         var text = AbiWordBodyTextReader
@@ -64,21 +78,22 @@ public sealed class AbiWordPreviewPlugin : IMediaPreviewCapability
             .Trim();
         if (text.Length == 0)
         {
-            progress?.Report(new MediaProgress(1));
-            return new MediaPreviewResult([]);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        progress?.Report(new MediaProgress(0.5));
+        input.Progress?.Report(new MediaProgress(0.5));
         var png = await renderer
             .RenderAsync(text, options.MaxThumbnailDimension, options.MaxRenderedCharacters, cancellationToken)
             .ConfigureAwait(false);
-        progress?.Report(new MediaProgress(1));
+        input.Progress?.Report(new MediaProgress(1));
 
         if (png is null || png.Length == 0)
         {
-            return new MediaPreviewResult([]);
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        return new MediaPreviewResult([new MediaPreviewArtifact("image/png", png)]);
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact("image/png", png);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

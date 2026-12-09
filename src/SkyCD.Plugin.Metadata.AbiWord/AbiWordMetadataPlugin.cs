@@ -20,21 +20,12 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const string NamespaceUri = "http://www.abisource.com/awml.dtd";
     private const int MaxXmlDepth = 64;
@@ -73,12 +64,15 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
 
     public MediaDescriptor Descriptor => new(AbiWordSchema.Extensions, AbiWordSchema.ContentTypes, AbiWordSchema.Metadata);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item, IMediaSource source, IProgress<MediaProgress>? progress, CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        var bytes = await AbiWordSourceReader.ReadAsync(item, source, options, cancellationToken).ConfigureAwait(false);
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
+        var bytes = await AbiWordSourceReader.ReadAsync(input, properties, options, cancellationToken).ConfigureAwait(false);
         cancellationToken.ThrowIfCancellationRequested();
-        progress?.Report(new MediaProgress(0.5));
+        input.Progress?.Report(new MediaProgress(0.5));
         try
         {
             using var stream = new MemoryStream(bytes, writable: false);
@@ -132,9 +126,11 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
             }
 
             cancellationToken.ThrowIfCancellationRequested();
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult(values.Select(pair =>
-                new MediaMetadataValue(pair.Key, MediaMetadataType.Text, Text: pair.Value)).ToArray());
+            input.Progress?.Report(new MediaProgress(1));
+            foreach (var (key, value) in values)
+                properties[key] = value;
+
+            return MetadataGatheringResult.Success(SourceId);
         }
         catch (XmlException exception)
         {
