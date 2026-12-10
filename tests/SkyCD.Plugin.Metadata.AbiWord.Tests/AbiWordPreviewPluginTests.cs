@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -26,8 +27,8 @@ public class AbiWordPreviewPluginTests
         Assert.Equal(metadata.Extensions, descriptor.Extensions);
         Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
         Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(2, descriptor.Schema.Version);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
     }
 
     [Theory]

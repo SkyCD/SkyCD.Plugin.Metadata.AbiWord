@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -93,7 +94,7 @@ public sealed class AbiWordPreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact("image/png", png);
+        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", png);
         return MetadataGatheringResult.Success(SourceId);
     }
 }
