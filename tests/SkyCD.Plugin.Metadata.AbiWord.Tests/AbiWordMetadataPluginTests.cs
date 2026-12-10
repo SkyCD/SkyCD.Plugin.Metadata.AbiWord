@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
@@ -276,7 +277,7 @@ internal static class AbiWordTestGathering
         string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token)
     {
         var properties = await GatherAsync(plugin, extension, source, progress, token);
-        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
     }
 
     private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,

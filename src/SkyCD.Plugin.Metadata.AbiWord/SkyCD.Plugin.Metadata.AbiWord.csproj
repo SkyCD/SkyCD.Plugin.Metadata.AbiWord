@@ -26,7 +26,7 @@
         <InternalsVisibleTo Include="SkyCD.Plugin.Metadata.AbiWord.Tests"/>
     </ItemGroup>
     <PropertyGroup>
-        <Version>0.1.2</Version>
+        <Version>0.1.3</Version>
         <PackageReadmeFile>README.md</PackageReadmeFile>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/SkyCD/SkyCD.Plugin.Metadata.AbiWord</PackageProjectUrl>
