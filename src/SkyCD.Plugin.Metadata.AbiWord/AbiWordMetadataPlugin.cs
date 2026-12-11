@@ -15,7 +15,7 @@ namespace SkyCD.Plugin.Metadata.AbiWord;
 
 public sealed class AbiWordMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => AbiWordSchema.MetadataSchemaId;
     public string DisplayName => "Abi Word Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -60,10 +60,6 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => AbiWordSchema.MetadataSchemaId;
-    public int OutputSchemaVersion => AbiWordSchema.MetadataSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => AbiWordSchema.MetadataPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => AbiWordSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => AbiWordSchema.ContentTypes;
     public int GatheringPriority => 0;

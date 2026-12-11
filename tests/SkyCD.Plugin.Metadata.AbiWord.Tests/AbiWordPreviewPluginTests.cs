@@ -17,7 +17,7 @@ namespace SkyCD.Plugin.Metadata.AbiWord.Tests;
 public class AbiWordPreviewPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsAbiWordDocumentsAndAVersionedPreviewSchema()
+    public void Descriptor_ClaimsAbiWordDocuments()
     {
         var descriptor = new AbiWordPreviewPlugin();
         var metadata = new AbiWordMetadataPlugin();
@@ -26,9 +26,9 @@ public class AbiWordPreviewPluginTests
         Assert.Equal(["application/x-abiword"], descriptor.SupportedContentTypes);
         Assert.Equal(metadata.SupportedExtensions, descriptor.SupportedExtensions);
         Assert.Equal(metadata.SupportedContentTypes, descriptor.SupportedContentTypes);
-        Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.OutputSchemaId);
-        Assert.Equal(2, descriptor.OutputSchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+
+
+
     }
 
     [Theory]
