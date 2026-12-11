@@ -20,7 +20,7 @@ public class AbiWordPreviewPluginTests
     public void Descriptor_ClaimsAbiWordDocuments()
     {
         var descriptor = new AbiWordPreviewPlugin();
-        var metadata = new AbiWordMetadataPlugin();
+        var metadata = new AbiWordMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Equal([".abw", ".zabw"], descriptor.SupportedExtensions);
         Assert.Equal(["application/x-abiword"], descriptor.SupportedContentTypes);
@@ -131,7 +131,7 @@ public class AbiWordPreviewPluginTests
         var headerOnly = AbiWordFixtures.Plain(
             AbiWordFixtures.EmptyParagraph,
             "<metadata><m key='dc.title'>Kept</m></metadata>");
-        var metadata = await new AbiWordMetadataPlugin().ExtractAsync(
+        var metadata = await new AbiWordMetadataPlugin(new RecordingTranslationRegistry()).ExtractAsync(
             ".abw",
             new ByteArrayMetadataStream(headerOnly),
             progress: null,

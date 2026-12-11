@@ -156,7 +156,7 @@ public sealed class AbiWordMetadataPluginTests
     public async Task SourceLimitIsCheckedBeforeReading()
     {
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword/>"));
-        var plugin = new AbiWordMetadataPlugin(new AbiWordPluginOptions(maxSourceBytes: 4));
+        var plugin = new AbiWordMetadataPlugin(new RecordingTranslationRegistry(), new AbiWordPluginOptions(maxSourceBytes: 4));
         await Assert.ThrowsAsync<AbiWordLimitExceededException>(() => plugin.ExtractAsync(
             ".abw", source, null, CancellationToken.None));
         Assert.Equal(0, source.ReadCount);
@@ -192,7 +192,7 @@ public sealed class AbiWordMetadataPluginTests
     public async Task ShortSourceReadIsRejected()
     {
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword/>"), shortRead: true);
-        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => new AbiWordMetadataPlugin().ExtractAsync(
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => new AbiWordMetadataPlugin(new RecordingTranslationRegistry()).ExtractAsync(
             ".abw", source, null, CancellationToken.None));
     }
 
@@ -202,7 +202,7 @@ public sealed class AbiWordMetadataPluginTests
         using var cancellation = new CancellationTokenSource();
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword>" + new string(' ', 70000) + "</abiword>"),
             afterRead: cancellation.Cancel);
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordMetadataPlugin().ExtractAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordMetadataPlugin(new RecordingTranslationRegistry()).ExtractAsync(
             ".abw", source, null, cancellation.Token));
         Assert.Equal(1, source.ReadCount);
     }
@@ -212,7 +212,7 @@ public sealed class AbiWordMetadataPluginTests
     {
         using var cancellation = new CancellationTokenSource();
         var data = Encoding.UTF8.GetBytes("<abiword/>");
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordMetadataPlugin().ExtractAsync(
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new AbiWordMetadataPlugin(new RecordingTranslationRegistry()).ExtractAsync(
             ".abw", new ByteSource(data),
             new CancelProgress(cancellation), cancellation.Token));
     }
@@ -231,7 +231,7 @@ public sealed class AbiWordMetadataPluginTests
         ExtractAsync(Encoding.UTF8.GetBytes(xml), options: options);
 
     private static Task<Dictionary<string, object>> ExtractAsync(byte[] data, string extension = ".abw", AbiWordPluginOptions? options = null) =>
-        new AbiWordMetadataPlugin(options ?? AbiWordPluginOptions.Default).ExtractAsync(
+        new AbiWordMetadataPlugin(new RecordingTranslationRegistry(), options ?? AbiWordPluginOptions.Default).ExtractAsync(
             extension, new ByteSource(data), null, CancellationToken.None);
 
     private static byte[] Compress(byte[] bytes)

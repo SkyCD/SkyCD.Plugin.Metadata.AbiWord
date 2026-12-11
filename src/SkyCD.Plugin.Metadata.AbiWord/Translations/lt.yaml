@@ -1,0 +1,15 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        abi_word:
+          exceptions:
+            abi_word_empty_source_exception: "„AbiWord“ dokumentas tuščias."
+            abi_word_invalid_gzip_content_exception: "Nepavyko nuskaityti suglaudinto „AbiWord“ dokumento."
+            abi_word_invalid_gzip_footer_exception: "Suglaudinto „AbiWord“ dokumento pabaigos duomenys netinkami."
+            abi_word_invalid_root_exception: "Faile nėra tinkamo „AbiWord“ dokumento šakninio elemento."
+            abi_word_invalid_xml_exception: "„AbiWord“ dokumente yra netinkamo XML."
+            abi_word_limit_exceeded_exception: "„AbiWord“ dokumentas viršija palaikomą apdorojimo ribą."
+            abi_word_mixed_body_namespaces_exception: "„AbiWord“ dokumento turinyje naudojamos nesuderintos XML vardų sritys."
+            abi_word_nested_metadata_exception: "„AbiWord“ dokumente yra nenumatytų įdėtųjų metaduomenų."
+            abi_word_truncated_source_exception: "„AbiWord“ dokumentas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."
