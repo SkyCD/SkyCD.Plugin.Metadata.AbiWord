@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -7,9 +7,7 @@ namespace SkyCD.Plugin.Metadata.AbiWord.Models;
 public static class AbiWordSchema
 {
     public const string MetadataSchemaId = "skycd.abiword.metadata";
-    public const int MetadataSchemaVersion = 1;
     public const string PreviewSchemaId = "skycd.abiword.preview";
-    public const int PreviewSchemaVersion = 2;
     public const string Container = "Container";
     public const string Title = "Title";
     public const string Author = "Author";
@@ -34,30 +32,28 @@ public static class AbiWordSchema
     public static readonly IReadOnlyList<string> Extensions = [".abw", ".zabw"];
     public static readonly IReadOnlyList<string> ContentTypes = ["application/x-abiword"];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new(Container),
-        new(Title),
-        new(Author),
-        new(Subject),
-        new(Description),
-        new(Keywords),
-        new(Language),
-        new(Publisher),
-        new(Contributor),
-        new(Rights),
-        new(Type),
-        new(Source),
-        new(Relation),
-        new(Identifier),
-        new(Coverage),
-        new(Date),
-        new(LastChanged),
-        new(Format),
-        new(Generator),
-        new(FormatVersion)
-    ]);
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
+        Container,
+        Title,
+        Author,
+        Subject,
+        Description,
+        Keywords,
+        Language,
+        Publisher,
+        Contributor,
+        Rights,
+        Type,
+        Source,
+        Relation,
+        Identifier,
+        Coverage,
+        Date,
+        LastChanged,
+        Format,
+        Generator,
+        FormatVersion
+    ];
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }

@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
@@ -22,13 +22,10 @@ namespace SkyCD.Plugin.Metadata.AbiWord;
 public sealed class AbiWordPreviewPlugin : IMetadataGatherer
 {
 
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => AbiWordSchema.PreviewSchemaId;
     public string DisplayName => "AbiWord Preview";
-    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
-        IDictionary<string, object> properties) => input.FileName is not null;
+    public bool IsSupported(MetadataGatheringInput input) =>
+        input.MatchesFile(SupportedExtensions, SupportedContentTypes);
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, CancellationToken cancellationToken) =>
@@ -54,13 +51,15 @@ public sealed class AbiWordPreviewPlugin : IMetadataGatherer
         this.renderer = renderer ?? throw new ArgumentNullException(nameof(renderer));
     }
 
-    public MediaDescriptor Descriptor =>
-        new(AbiWordSchema.Extensions, AbiWordSchema.ContentTypes, AbiWordSchema.Preview);
+    public IReadOnlyList<string> SupportedExtensions => AbiWordSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => AbiWordSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
-        if (!IsSupported(target, input, properties))
+        if (!IsSupported(input))
             return MetadataGatheringResult.Skip(SourceId);
 
         if (!renderer.IsAvailable)
@@ -94,7 +93,7 @@ public sealed class AbiWordPreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", png);
+        properties[KnownPropertyKeys.Thumbnail] = png;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

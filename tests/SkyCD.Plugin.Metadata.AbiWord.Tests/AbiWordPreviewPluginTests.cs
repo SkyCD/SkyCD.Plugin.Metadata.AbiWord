@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -17,18 +17,18 @@ namespace SkyCD.Plugin.Metadata.AbiWord.Tests;
 public class AbiWordPreviewPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsAbiWordDocumentsAndAVersionedPreviewSchema()
+    public void Descriptor_ClaimsAbiWordDocuments()
     {
-        var descriptor = new AbiWordPreviewPlugin().Descriptor;
-        var metadata = new AbiWordMetadataPlugin().Descriptor;
+        var descriptor = new AbiWordPreviewPlugin();
+        var metadata = new AbiWordMetadataPlugin();
 
-        Assert.Equal([".abw", ".zabw"], descriptor.Extensions);
-        Assert.Equal(["application/x-abiword"], descriptor.ContentTypes);
-        Assert.Equal(metadata.Extensions, descriptor.Extensions);
-        Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.Schema.Id);
-        Assert.Equal(2, descriptor.Schema.Version);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal([".abw", ".zabw"], descriptor.SupportedExtensions);
+        Assert.Equal(["application/x-abiword"], descriptor.SupportedContentTypes);
+        Assert.Equal(metadata.SupportedExtensions, descriptor.SupportedExtensions);
+        Assert.Equal(metadata.SupportedContentTypes, descriptor.SupportedContentTypes);
+
+
+
     }
 
     [Theory]
@@ -51,10 +51,10 @@ public class AbiWordPreviewPluginTests
             progress: null,
             CancellationToken.None);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
+        var artifact = Assert.IsType<byte[]>(result);
 
-        var bytes = artifact.Data.ToArray();
+
+        var bytes = artifact;
         Assert.True(bytes.Length > 8);
         Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, bytes[..8]);
 
@@ -213,9 +213,9 @@ public class AbiWordPreviewPluginTests
                 progress: null,
                 CancellationToken.None);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(image, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(image, artifact);
     }
 
     [Fact]

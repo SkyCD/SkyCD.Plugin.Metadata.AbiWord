@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
@@ -46,7 +46,7 @@ public sealed class AbiWordMetadataPluginTests
         Assert.Equal("abw", Text(result, AbiWordSchema.Container));
         Assert.All(result, value =>
         {
-            Assert.Contains(AbiWordSchema.Metadata.Fields, field => field.Key == value.Key);
+            Assert.Contains(value.Key, AbiWordSchema.MetadataPropertyKeys);
             Assert.IsType<string>(value.Value);
         });
     }
@@ -273,11 +273,11 @@ internal static class AbiWordTestGathering
         string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token) =>
         GatherAsync(plugin, extension, source, progress, token);
 
-    internal static async Task<MediaPreviewArtifact?> GeneratePreviewAsync(this AbiWordPreviewPlugin plugin,
+    internal static async Task<byte[]?> GeneratePreviewAsync(this AbiWordPreviewPlugin plugin,
         string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token)
     {
         var properties = await GatherAsync(plugin, extension, source, progress, token);
-        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[];
     }
 
     private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
