@@ -83,7 +83,7 @@ public sealed class AbiWordMetadataPluginTests
     [InlineData("<abiword><metadata><m key='dc.title'><nested/></m></metadata></abiword>")]
     public async Task DamagedOrUnsupportedDocumentsDoNotPublishPartialMetadata(string xml)
     {
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => ExtractXmlAsync(xml));
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => ExtractXmlAsync(xml));
     }
 
     [Theory]
@@ -91,7 +91,7 @@ public sealed class AbiWordMetadataPluginTests
     [InlineData("<!DOCTYPE abiword [<!ENTITY secret 'expanded'>]>")]
     public async Task CustomEntitiesAreNeverExpanded(string doctype)
     {
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => ExtractXmlAsync(
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => ExtractXmlAsync(
             doctype + "<abiword><metadata><m key='dc.title'>&secret;</m></metadata></abiword>"));
     }
 
@@ -111,7 +111,7 @@ public sealed class AbiWordMetadataPluginTests
     [Fact]
     public async Task EncryptedContainerIsUnsupportedRatherThanTreatedAsXml()
     {
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => ExtractAsync([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => ExtractAsync([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]));
     }
 
     [Theory]
@@ -120,7 +120,7 @@ public sealed class AbiWordMetadataPluginTests
     public async Task TruncatedGzipTrailerIsRejected(int missingBytes)
     {
         var data = Compress(Encoding.UTF8.GetBytes("<abiword/>"));
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => ExtractAsync(data[..^missingBytes]));
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => ExtractAsync(data[..^missingBytes]));
     }
 
     [Fact]
@@ -128,7 +128,7 @@ public sealed class AbiWordMetadataPluginTests
     {
         var data = Compress(Encoding.UTF8.GetBytes("<abiword/>"));
         data[^8] ^= 0xff;
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => ExtractAsync(data));
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => ExtractAsync(data));
     }
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class AbiWordMetadataPluginTests
     [Fact]
     public async Task InvalidGzipIsRejected()
     {
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => ExtractAsync([0x1f, 0x8b, 0, 0, 0, 0, 0, 0, 0, 0]));
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => ExtractAsync([0x1f, 0x8b, 0, 0, 0, 0, 0, 0, 0, 0]));
     }
 
     [Fact]
@@ -192,7 +192,7 @@ public sealed class AbiWordMetadataPluginTests
     public async Task ShortSourceReadIsRejected()
     {
         var source = new ByteSource(Encoding.UTF8.GetBytes("<abiword/>"), shortRead: true);
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => new AbiWordMetadataPlugin().ExtractAsync(
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => new AbiWordMetadataPlugin().ExtractAsync(
             ".abw", source, null, CancellationToken.None));
     }
 

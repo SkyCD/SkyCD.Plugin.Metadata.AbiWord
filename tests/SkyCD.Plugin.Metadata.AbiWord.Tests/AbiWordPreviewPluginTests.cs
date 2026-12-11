@@ -159,7 +159,7 @@ public class AbiWordPreviewPluginTests
         var document = AbiWordFixtures.Compressed(AbiWordFixtures.Paragraph("Hello"));
         document[^4] ^= 0xff;
 
-        await Assert.ThrowsAsync<AbiWordDecodeException>(() => new AbiWordPreviewPlugin()
+        await Assert.ThrowsAnyAsync<AbiWordDecodeException>(() => new AbiWordPreviewPlugin()
             .GeneratePreviewAsync(
             ".zabw",
                 new ByteArrayMetadataStream(document),

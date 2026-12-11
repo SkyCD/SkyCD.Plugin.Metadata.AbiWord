@@ -44,7 +44,7 @@ internal static class AbiWordSourceReader
             }
             catch (EndOfStreamException exception)
             {
-                throw new AbiWordDecodeException("the source ended before its reported length", exception);
+                throw new AbiWordTruncatedSourceException(exception);
             }
         }
         else
@@ -67,7 +67,7 @@ internal static class AbiWordSourceReader
         }
 
         if (bytes.Length == 0)
-            throw new AbiWordDecodeException("the source is empty");
+            throw new AbiWordEmptySourceException();
 
         if (bytes.Length < 2 || bytes[0] != 0x1f || bytes[1] != 0x8b)
         {
@@ -106,14 +106,14 @@ internal static class AbiWordSourceReader
             // GZipStream accepts missing trailers; native AbiWord writes one member with a size footer.
             if (bytes.Length < 18 || BinaryPrimitives.ReadUInt32LittleEndian(bytes.AsSpan(bytes.Length - 4)) != decoded.Length)
             {
-                throw new AbiWordDecodeException("missing or inconsistent gzip size footer");
+                throw new AbiWordInvalidGzipFooterException();
             }
 
             return decoded.ToArray();
         }
         catch (InvalidDataException exception)
         {
-            throw new AbiWordDecodeException("invalid gzip bytes", exception);
+            throw new AbiWordInvalidGzipContentException(exception);
         }
     }
 }

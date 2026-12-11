@@ -181,7 +181,7 @@ internal static class AbiWordBodyTextReader
         if (reader.NodeType is XmlNodeType.Element or XmlNodeType.EndElement && reader.Depth > 0 &&
             reader.NamespaceURI != documentNamespace)
         {
-            throw new AbiWordDecodeException("the body mixes namespaces");
+            throw new AbiWordMixedBodyNamespacesException();
         }
     }
 }

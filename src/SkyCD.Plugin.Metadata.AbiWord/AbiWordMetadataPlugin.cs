@@ -88,7 +88,7 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
             if (reader.MoveToContent() != XmlNodeType.Element || reader.LocalName != "abiword" ||
                 (reader.NamespaceURI.Length != 0 && reader.NamespaceURI != NamespaceUri))
             {
-                throw new AbiWordDecodeException("the root is not AbiWord XML");
+                throw new AbiWordInvalidRootException();
             }
 
             var documentNamespace = reader.NamespaceURI;
@@ -134,7 +134,7 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
         }
         catch (XmlException exception)
         {
-            throw new AbiWordDecodeException("invalid or unsupported XML", exception);
+            throw new AbiWordInvalidXmlException(exception);
         }
     }
 
@@ -148,7 +148,7 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
             cancellationToken.ThrowIfCancellationRequested();
             if (element.NodeType == XmlNodeType.Element && element.Depth > 0)
             {
-                throw new AbiWordDecodeException("metadata contains nested markup");
+                throw new AbiWordNestedMetadataException();
             }
 
             if (element.NodeType is not (XmlNodeType.Text or XmlNodeType.CDATA or XmlNodeType.Whitespace or XmlNodeType.SignificantWhitespace))
