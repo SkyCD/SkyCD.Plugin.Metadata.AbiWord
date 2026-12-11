@@ -19,16 +19,16 @@ public class AbiWordPreviewPluginTests
     [Fact]
     public void Descriptor_ClaimsAbiWordDocumentsAndAVersionedPreviewSchema()
     {
-        var descriptor = new AbiWordPreviewPlugin().Descriptor;
-        var metadata = new AbiWordMetadataPlugin().Descriptor;
+        var descriptor = new AbiWordPreviewPlugin();
+        var metadata = new AbiWordMetadataPlugin();
 
-        Assert.Equal([".abw", ".zabw"], descriptor.Extensions);
-        Assert.Equal(["application/x-abiword"], descriptor.ContentTypes);
-        Assert.Equal(metadata.Extensions, descriptor.Extensions);
-        Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.SchemaId);
-        Assert.Equal(2, descriptor.SchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
+        Assert.Equal([".abw", ".zabw"], descriptor.FileExtensions);
+        Assert.Equal(["application/x-abiword"], descriptor.FileContentTypes);
+        Assert.Equal(metadata.FileExtensions, descriptor.FileExtensions);
+        Assert.Equal(metadata.FileContentTypes, descriptor.FileContentTypes);
+        Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.OutputSchemaId);
+        Assert.Equal(2, descriptor.OutputSchemaVersion);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
     }
 
     [Theory]

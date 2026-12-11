@@ -34,8 +34,7 @@ public static class AbiWordSchema
     public static readonly IReadOnlyList<string> Extensions = [".abw", ".zabw"];
     public static readonly IReadOnlyList<string> ContentTypes = ["application/x-abiword"];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Container,
         Title,
         Author,
@@ -56,8 +55,8 @@ public static class AbiWordSchema
         Format,
         Generator,
         FormatVersion
-    ]);
+    ];
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }
