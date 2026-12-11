@@ -93,7 +93,7 @@ public sealed class AbiWordPreviewPlugin : IMetadataGatherer
             return MetadataGatheringResult.Skip(SourceId);
         }
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact("image/png", png);
+        properties[KnownPropertyKeys.Thumbnail] = png;
         return MetadataGatheringResult.Success(SourceId);
     }
 }

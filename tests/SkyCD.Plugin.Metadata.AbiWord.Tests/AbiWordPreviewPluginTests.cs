@@ -51,10 +51,10 @@ public class AbiWordPreviewPluginTests
             progress: null,
             CancellationToken.None);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
+        var artifact = Assert.IsType<byte[]>(result);
 
-        var bytes = artifact.Data.ToArray();
+
+        var bytes = artifact;
         Assert.True(bytes.Length > 8);
         Assert.Equal(new byte[] { 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A }, bytes[..8]);
 
@@ -213,9 +213,9 @@ public class AbiWordPreviewPluginTests
                 progress: null,
                 CancellationToken.None);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(result);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(image, artifact.Data.ToArray());
+        var artifact = Assert.IsType<byte[]>(result);
+
+        Assert.Equal(image, artifact);
     }
 
     [Fact]
