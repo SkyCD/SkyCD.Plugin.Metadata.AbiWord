@@ -22,10 +22,10 @@ public class AbiWordPreviewPluginTests
         var descriptor = new AbiWordPreviewPlugin();
         var metadata = new AbiWordMetadataPlugin();
 
-        Assert.Equal([".abw", ".zabw"], descriptor.FileExtensions);
-        Assert.Equal(["application/x-abiword"], descriptor.FileContentTypes);
-        Assert.Equal(metadata.FileExtensions, descriptor.FileExtensions);
-        Assert.Equal(metadata.FileContentTypes, descriptor.FileContentTypes);
+        Assert.Equal([".abw", ".zabw"], descriptor.SupportedExtensions);
+        Assert.Equal(["application/x-abiword"], descriptor.SupportedContentTypes);
+        Assert.Equal(metadata.SupportedExtensions, descriptor.SupportedExtensions);
+        Assert.Equal(metadata.SupportedContentTypes, descriptor.SupportedContentTypes);
         Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.OutputSchemaId);
         Assert.Equal(2, descriptor.OutputSchemaVersion);
         Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));

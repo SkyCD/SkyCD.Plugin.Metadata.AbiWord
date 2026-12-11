@@ -64,10 +64,10 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
     public int OutputSchemaVersion => AbiWordSchema.MetadataSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => AbiWordSchema.MetadataPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => AbiWordSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => AbiWordSchema.ContentTypes;
-    public int FilePriority => 0;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => AbiWordSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => AbiWordSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
