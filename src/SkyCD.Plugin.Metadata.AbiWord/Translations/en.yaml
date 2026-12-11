@@ -1,0 +1,15 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        abi_word:
+          exceptions:
+            abi_word_empty_source_exception: "The AbiWord document is empty."
+            abi_word_invalid_gzip_content_exception: "The compressed AbiWord document could not be read."
+            abi_word_invalid_gzip_footer_exception: "The compressed AbiWord document footer is invalid."
+            abi_word_invalid_root_exception: "The file does not contain a valid AbiWord document root."
+            abi_word_invalid_xml_exception: "The AbiWord document contains invalid XML."
+            abi_word_limit_exceeded_exception: "The AbiWord document exceeds a supported processing limit."
+            abi_word_mixed_body_namespaces_exception: "The AbiWord document body uses inconsistent XML namespaces."
+            abi_word_nested_metadata_exception: "The AbiWord document has unexpected nested metadata."
+            abi_word_truncated_source_exception: "The AbiWord document ended before all expected data could be read."

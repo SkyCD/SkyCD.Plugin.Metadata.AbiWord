@@ -1,3 +1,4 @@
+using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.IO;
@@ -50,13 +51,12 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
         ["abiword.generator"] = AbiWordSchema.Generator
     };
 
-    public AbiWordMetadataPlugin() : this(AbiWordPluginOptions.Default)
+    public AbiWordMetadataPlugin(ITranslationRegistry registry, AbiWordPluginOptions? options = null)
     {
-    }
-
-    public AbiWordMetadataPlugin(AbiWordPluginOptions options)
-    {
-        this.options = options ?? throw new ArgumentNullException(nameof(options));
+        this.options = options ?? AbiWordPluginOptions.Default;
+        ArgumentNullException.ThrowIfNull(registry);
+        registry.RegisterCatalog(new EmbeddedTranslationCatalog(typeof(AbiWordMetadataPlugin).Assembly,
+            "SkyCD.Plugin.Metadata.AbiWord.Translations."));
     }
 
     public IReadOnlyList<string> SupportedExtensions => AbiWordSchema.Extensions;
