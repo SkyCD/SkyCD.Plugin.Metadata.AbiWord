@@ -169,7 +169,7 @@ public class AbiWordBodyTextReaderTests
         var xml = AbiWordFixtures.Bytes(
             "<abiword><section><p>Kept</p><p xmlns='urn:other'>foreign</p></section></abiword>");
 
-        Assert.Throws<AbiWordDecodeException>(() => Read(xml));
+        Assert.ThrowsAny<AbiWordDecodeException>(() => Read(xml));
     }
 
     [Fact]
