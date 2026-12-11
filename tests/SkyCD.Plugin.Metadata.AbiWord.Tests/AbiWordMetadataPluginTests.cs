@@ -46,7 +46,7 @@ public sealed class AbiWordMetadataPluginTests
         Assert.Equal("abw", Text(result, AbiWordSchema.Container));
         Assert.All(result, value =>
         {
-            Assert.Contains(AbiWordSchema.Metadata.Fields, field => field.Key == value.Key);
+            Assert.Contains(value.Key, AbiWordSchema.Metadata.PropertyKeys);
             Assert.IsType<string>(value.Value);
         });
     }

@@ -36,28 +36,28 @@ public static class AbiWordSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new(Container),
-        new(Title),
-        new(Author),
-        new(Subject),
-        new(Description),
-        new(Keywords),
-        new(Language),
-        new(Publisher),
-        new(Contributor),
-        new(Rights),
-        new(Type),
-        new(Source),
-        new(Relation),
-        new(Identifier),
-        new(Coverage),
-        new(Date),
-        new(LastChanged),
-        new(Format),
-        new(Generator),
-        new(FormatVersion)
+        Container,
+        Title,
+        Author,
+        Subject,
+        Description,
+        Keywords,
+        Language,
+        Publisher,
+        Contributor,
+        Rights,
+        Type,
+        Source,
+        Relation,
+        Identifier,
+        Coverage,
+        Date,
+        LastChanged,
+        Format,
+        Generator,
+        FormatVersion
     ]);
 
     /// <summary>Preview results carry the rendered page rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }
