@@ -26,9 +26,9 @@ public class AbiWordPreviewPluginTests
         Assert.Equal(["application/x-abiword"], descriptor.ContentTypes);
         Assert.Equal(metadata.Extensions, descriptor.Extensions);
         Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.Schema.Id);
-        Assert.Equal(2, descriptor.Schema.Version);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.PropertyKeys));
+        Assert.Equal(AbiWordSchema.PreviewSchemaId, descriptor.SchemaId);
+        Assert.Equal(2, descriptor.SchemaVersion);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
     }
 
     [Theory]

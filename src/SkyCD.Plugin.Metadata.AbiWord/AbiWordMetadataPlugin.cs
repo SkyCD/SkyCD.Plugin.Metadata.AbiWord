@@ -15,7 +15,7 @@ namespace SkyCD.Plugin.Metadata.AbiWord;
 
 public sealed class AbiWordMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "Abi Word Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -62,7 +62,7 @@ public sealed class AbiWordMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor => new(AbiWordSchema.Extensions, AbiWordSchema.ContentTypes, AbiWordSchema.Metadata);
+    public MediaDescriptor Descriptor => AbiWordSchema.Metadata with { Extensions = AbiWordSchema.Extensions, ContentTypes = AbiWordSchema.ContentTypes };
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
