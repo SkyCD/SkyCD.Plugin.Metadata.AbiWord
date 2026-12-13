@@ -12,9 +12,6 @@
         <PackageReference Include="xunit.runner.visualstudio" Version="4.0.1"/>
         <!-- MIT: decodes the rendered PNG so tests can assert its dimensions. -->
         <PackageReference Include="SkiaSharp" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.Linux" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.macOS" Version="3.119.4"/>
-        <PackageReference Include="SkiaSharp.NativeAssets.Win32" Version="3.119.4"/>
     </ItemGroup>
     <ItemGroup>
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
