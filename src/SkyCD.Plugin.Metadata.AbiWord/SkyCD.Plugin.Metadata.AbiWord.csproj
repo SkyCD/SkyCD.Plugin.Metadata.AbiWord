@@ -14,7 +14,7 @@
     </ItemGroup>
     <ItemGroup>
         <!-- MIT: renders the recovered body text to a bounded PNG thumbnail. -->
-        <PackageReference Include="SkyCD.Plugin.Imaging" Version="0.1.0" />
+        <PackageReference Include="SkyCD.Media.Imaging" Version="0.1.0" />
         <PackageReference Include="SkiaSharp" Version="3.119.4"/>
     </ItemGroup>
     <ItemGroup>
