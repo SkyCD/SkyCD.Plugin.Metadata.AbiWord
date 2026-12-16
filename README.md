@@ -68,7 +68,3 @@ Tables, lists, headers, and footers are not part of the preview text.
   `dotnet test tests/SkyCD.Plugin.Metadata.AbiWord.Tests -c Release`.
 - The tests build AbiWord documents and compressed containers in memory, so no binary document
   samples are needed to run them.
-
-## License
-
-[MIT](LICENSE).
