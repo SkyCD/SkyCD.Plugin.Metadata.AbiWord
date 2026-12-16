@@ -33,7 +33,7 @@ Tables, lists, headers, and footers are not part of the preview text.
 
 - Saving or converting documents. The plugin is read-only: SkyCD cannot write `.abw` files back
   or export them to another format.
-- Encrypted documents. They are reported as unsupported rather than parsed.
+- Encrypted documents. They fail with a decode error instead of being misread.
 - Files larger than 16 MB, or more than 32 MB once decompressed. A single metadata field is
   limited to 4,096 characters.
 - Damaged documents. Corrupt gzip data or malformed XML fail with a decode error instead of
