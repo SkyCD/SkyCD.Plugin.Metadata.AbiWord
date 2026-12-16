@@ -17,7 +17,7 @@
         <PackageReference Include="SkyCD.SDK" Version="[$(SkyCdSdkVersion)]"/>
     </ItemGroup>
     <ItemGroup>
-        <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.2]" />
+        <PackageReference Include="SkyCD.Testing" Version="[3.0.0-alpha.4]" />
         <ProjectReference Include="../../src/SkyCD.Plugin.Metadata.AbiWord/SkyCD.Plugin.Metadata.AbiWord.csproj" />
     </ItemGroup>
 </Project>
