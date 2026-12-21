@@ -1,9 +1,9 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.AbiWord.Export;
 using SkyCD.Plugin.Metadata.AbiWord.Models;
 using SkyCD.Plugin.Metadata.AbiWord.Parsing;
@@ -19,7 +19,7 @@ namespace SkyCD.Plugin.Metadata.AbiWord;
 /// empty preview instead of failing the pass, while an oversized or unreadable source keeps the reader's own
 /// classification. Rendering itself is delegated to <see cref="IAbiWordThumbnailRenderer"/>.
 /// </remarks>
-public sealed class AbiWordPreviewPlugin : IMetadataGatherer
+public sealed class AbiWordPreviewPlugin : IMetadataGathererCapability
 {
 
     public string SourceId => AbiWordSchema.PreviewSchemaId;

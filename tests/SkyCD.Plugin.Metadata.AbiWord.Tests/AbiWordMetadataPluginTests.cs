@@ -1,4 +1,4 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System.Collections.Generic;
 using System;
 using System.IO;
@@ -7,7 +7,7 @@ using System.Linq;
 using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.AbiWord.Exceptions;
 using Xunit;
 using SkyCD.Plugin.Metadata.AbiWord.Models;
@@ -280,7 +280,7 @@ internal static class AbiWordTestGathering
         return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[];
     }
 
-    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer,
+    private static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer,
         string extension, Stream source, IProgress<MediaProgress>? progress, CancellationToken token)
     {
         using (source)

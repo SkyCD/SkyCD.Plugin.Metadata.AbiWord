@@ -1,4 +1,3 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
@@ -8,14 +7,14 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Xml;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.AbiWord.Exceptions;
 using SkyCD.Plugin.Metadata.AbiWord.Models;
 using SkyCD.Plugin.Metadata.AbiWord.Parsing;
 
 namespace SkyCD.Plugin.Metadata.AbiWord;
 
-public sealed class AbiWordMetadataPlugin : IMetadataGatherer
+public sealed class AbiWordMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => AbiWordSchema.MetadataSchemaId;
     public string DisplayName => "Abi Word Metadata";
